@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LRS Time Tracker Pro</title>
+
+<style>
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f5f6f8;
+}
+
+.sidebar {
+  width: 220px;
+  height: 100vh;
+  background: #ffffff;
+  position: fixed;
+  border-right: 1px solid #ddd;
+  padding: 20px;
+}
+
+.sidebar h2 {
+  font-size: 18px;
+  margin-bottom: 20px;
+}
+
+.sidebar div {
+  margin: 10px 0;
+  color: #555;
+  cursor: pointer;
+}
+
+.main {
+  margin-left: 240px;
+  padding: 20px;
+}
+
+.topbar {
+  background: #fff;
+  padding: 15px;
+  border-radius: 10px;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+}
+
+input {
+  flex: 1;
+  padding: 10px;
+  border-radius: 6px;
+  border: 1px solid #ccc;
+}
+
+.timer {
+  font-size: 18px;
+  font-weight: bold;
+}
+
+button {
+  padding: 10px 15px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.start { background: #0ea5e9; color: white; }
+.stop { background: #ef4444; color: white; }
+
+.table {
+  margin-top: 20px;
+  background: #fff;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr;
+  padding: 12px;
+  border-bottom: 1px solid #eee;
+}
+
+.header {
+  background: #f1f5f9;
+  font-weight: bold;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="sidebar">
+  <h2>Clockify UI</h2>
+  <div>Timesheet</div>
+  <div>Time Tracker</div>
+  <div>Calendar</div>
+  <div>Dashboard</div>
+  <div>Reports</div>
+</div>
+
+<div class="main">
+
+<div class="topbar">
+  <input id="task" placeholder="What are you working on?">
+  <div class="timer" id="timer">00:00:00</div>
+  <button class="start" onclick="startTimer()">START</button>
+  <button class="stop" onclick="stopTimer()">STOP</button>
+</div>
+
+<div class="table">
+  <div class="row header">
+    <div>Task</div>
+    <div>Time</div>
+    <div>Duration</div>
+  </div>
+  <div id="logs"></div>
+</div>
+
+</div>
+
+<script>
+let startTime;
+let interval;
+
+function startTimer() {
+  if (interval) return;
+  startTime = new Date();
+
+  interval = setInterval(() => {
+    const now = new Date();
+    const diff = new Date(now - startTime);
+
+    const h = String(diff.getUTCHours()).padStart(2, '0');
+    const m = String(diff.getUTCMinutes()).padStart(2, '0');
+    const s = String(diff.getUTCSeconds()).padStart(2, '0');
+
+    document.getElementById('timer').innerText = `${h}:${m}:${s}`;
+  }, 1000);
+}
+
+function stopTimer() {
+  if (!interval) return;
+
+  clearInterval(interval);
+  interval = null;
+
+  const task = document.getElementById('task').value || 'No Task';
+  const duration = document.getElementById('timer').innerText;
+
+  const now = new Date();
+  const time = now.toLocaleTimeString();
+
+  const row = document.createElement('div');
+  row.className = 'row';
+  row.innerHTML = `
+    <div>${task}</div>
+    <div>${time}</div>
+    <div>${duration}</div>
+  `;
+
+  document.getElementById('logs').appendChild(row);
+
+  document.getElementById('timer').innerText = '00:00:00';
+}
+</script>
+
+</body>
+</html>
